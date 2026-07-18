@@ -1,0 +1,1100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+<title>Texas Through the Decades — Unit 7</title>
+<meta name="description" content="Ten decades, one state. Click a decade to explore what happened, and watch three glowing threads — Economy, Rights, and Technology — show how Texas changed across the century." />
+<style>
+  :root{
+    --ink:#3a2a1c;
+    --ink-soft:#5c4630;
+    --parchment-1:#f4e9d6;
+    --parchment-2:#ecdcb9;
+    --paper-edge:#c9a876;
+    --paper:#fdf6e7;
+    --accent:#8a5a2b;
+    --accent-deep:#6e4420;
+    --focus:#1a6fb0;
+
+    /* three threads — color is ALWAYS paired with emoji + label */
+    --econ:#2f7d32;      --econ-deep:#1f5c22;   --econ-soft:#e2f0e0;
+    --rights:#6a4ea3;    --rights-deep:#4c3580; --rights-soft:#ece4f5;
+    --tech:#0e7c9b;      --tech-deep:#0a5e75;   --tech-soft:#dcecf1;
+
+    --warm:#b4531f;      --warm-soft:#f7e4d2;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:"Segoe UI", Verdana, Tahoma, sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(ellipse at top left, #fbf3e2 0%, transparent 55%),
+      radial-gradient(ellipse at bottom right, #f0e0bd 0%, transparent 55%),
+      linear-gradient(160deg, var(--parchment-1), var(--parchment-2));
+    min-height:100vh;
+    line-height:1.5;
+    font-size:16px;
+  }
+
+  /* the recurring sibling-app bug: author display rules beat UA [hidden].
+     pin it globally AND rely on it below. */
+  [hidden]{ display:none !important; }
+
+  .visually-hidden{
+    position:absolute !important;
+    width:1px; height:1px;
+    padding:0; margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+  }
+
+  .app-shell{
+    max-width:1080px;
+    margin:0 auto;
+    padding:16px 14px 56px;
+  }
+
+  /* ---------- header ---------- */
+  header.app-header{ text-align:center; margin-bottom:10px; }
+  header.app-header h1{
+    font-family:Georgia, "Palatino Linotype", "Iowan Old Style", serif;
+    font-size:clamp(24px, 4.4vw, 38px);
+    margin:0 0 4px;
+    letter-spacing:.5px;
+  }
+  header.app-header p.subtitle{
+    margin:0 auto 2px;
+    max-width:680px;
+    color:var(--ink-soft);
+    font-size:clamp(15px,2.4vw,17px);
+  }
+  header.app-header p.instruction{
+    margin:6px auto 0;
+    font-weight:600;
+    color:var(--accent-deep);
+  }
+
+  .thread-explainer{
+    max-width:760px;
+    margin:12px auto 0;
+    background:var(--paper);
+    border:1.5px solid var(--paper-edge);
+    border-radius:12px;
+    padding:11px 14px;
+    box-shadow:0 2px 10px rgba(58,42,28,.12);
+  }
+  .thread-explainer p{ margin:0 0 8px; font-size:15px; }
+  .legend{
+    display:flex; flex-wrap:wrap; gap:8px 14px;
+    justify-content:center; align-items:center;
+    margin:0;
+  }
+  .legend .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    font-size:14px; font-weight:600;
+  }
+  .legend .swatch{
+    width:26px; height:10px; border-radius:6px; flex:0 0 auto;
+    box-shadow:0 0 0 1px rgba(0,0,0,.12) inset;
+  }
+  .legend .emoji{ font-size:16px; line-height:1; }
+  .chip.econ .swatch{ background:var(--econ); }
+  .chip.rights .swatch{ background:var(--rights); }
+  .chip.tech .swatch{ background:var(--tech); }
+
+  /* ---------- thread tracker (SVG braid) ---------- */
+  .tracker-wrap{
+    margin:16px 0 6px;
+    background:var(--paper);
+    border:1.5px solid var(--paper-edge);
+    border-radius:14px;
+    padding:8px 10px 4px;
+    box-shadow:0 3px 14px rgba(58,42,28,.16);
+  }
+  .tracker-wrap h2.sr-title{ margin:0; }
+  svg#tracker{ width:100%; height:auto; display:block; }
+  svg#tracker .thr-seg{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  svg#tracker .track-col{ fill:transparent; cursor:pointer; }
+  svg#tracker .track-label{
+    font-family:"Segoe UI", Verdana, sans-serif;
+    font-size:15px; fill:var(--ink-soft); text-anchor:middle; font-weight:600;
+  }
+  svg#tracker .track-col.sel + .track-label,
+  svg#tracker .track-label.sel{ fill:var(--accent-deep); }
+  svg#tracker #trackBand{
+    fill:rgba(138,90,43,.12);
+    stroke:var(--accent); stroke-width:2; stroke-dasharray:5 4;
+    rx:10; ry:10;
+  }
+  svg#tracker .thr-seg{ transition:stroke-width .35s ease, opacity .35s ease, filter .35s ease; }
+
+  /* ---------- decade tiles ---------- */
+  .timeline{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(158px, 1fr));
+    gap:12px;
+    margin:14px 0 8px;
+  }
+  .tile{
+    position:relative;
+    display:flex; flex-direction:column;
+    text-align:left;
+    background:var(--paper);
+    border:2px solid var(--paper-edge);
+    border-radius:14px;
+    padding:0;
+    overflow:hidden;
+    cursor:pointer;
+    font-family:inherit; color:inherit;
+    box-shadow:0 2px 8px rgba(58,42,28,.14);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .tile:hover{ transform:translateY(-3px); box-shadow:0 6px 16px rgba(58,42,28,.26); }
+  .tile:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+  .tile[aria-pressed="true"]{
+    border-color:var(--accent);
+    box-shadow:0 6px 18px rgba(138,90,43,.4);
+  }
+  .tile[aria-pressed="true"]::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:0; height:5px;
+    background:var(--accent);
+  }
+  .tile .tile-img{
+    aspect-ratio:16/9; width:100%;
+    background:
+      linear-gradient(135deg, #d9c39a 0%, #c9a876 55%, #b98f57 100%);
+    position:relative;
+  }
+  .tile .tile-img img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .tile .tile-body{ padding:9px 11px 11px; }
+  .tile .tile-decade{
+    font-family:Georgia, "Palatino Linotype", serif;
+    font-size:22px; font-weight:bold; line-height:1.05;
+    color:var(--accent-deep);
+  }
+  .tile .tile-kicker{
+    display:block; margin-top:2px;
+    font-size:13px; color:var(--ink-soft); line-height:1.25;
+  }
+  /* per-tile mini thread bars — the narrow-width fallback for the braid */
+  .tile-threads{ display:none; gap:6px; margin-top:9px; }
+  .tile-threads .mini{
+    display:flex; align-items:center; gap:4px; flex:1;
+  }
+  .tile-threads .mini .mi{ font-size:12px; line-height:1; }
+  .tile-threads .mini .bars{
+    display:flex; gap:2px; flex:1;
+  }
+  .tile-threads .mini .bar{
+    height:7px; flex:1; border-radius:2px; background:rgba(0,0,0,.10);
+  }
+  .tile-threads .mini.econ  .bar.on{ background:var(--econ); }
+  .tile-threads .mini.rights .bar.on{ background:var(--rights); }
+  .tile-threads .mini.tech   .bar.on{ background:var(--tech); }
+
+  /* ---------- decade panel ---------- */
+  #panel{
+    margin-top:14px;
+    background:var(--paper);
+    border:2px solid var(--paper-edge);
+    border-radius:16px;
+    box-shadow:0 8px 26px rgba(40,28,15,.28);
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  #panel.open{ opacity:1; transform:translateY(0); }
+
+  .panel-hero{
+    aspect-ratio:16/5;
+    background:linear-gradient(135deg, #d9c39a 0%, #b98f57 100%);
+    position:relative;
+  }
+  .panel-hero img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .panel-hero .hero-fade{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(30,20,10,.55), rgba(30,20,10,0) 60%);
+  }
+
+  .panel-head{
+    display:flex; align-items:flex-start; gap:12px; flex-wrap:wrap;
+    padding:14px 18px 6px;
+  }
+  .panel-head .head-text{ flex:1 1 260px; min-width:0; }
+  .panel-eyebrow{
+    font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent); margin:0 0 2px;
+  }
+  #panelTitle{
+    margin:0;
+    font-family:Georgia, "Palatino Linotype", serif;
+    font-size:clamp(20px,3.2vw,26px);
+    line-height:1.2;
+  }
+  #panelTitle:focus-visible{ outline:3px solid var(--focus); outline-offset:3px; border-radius:4px; }
+  .panel-nav{ display:flex; gap:8px; align-items:center; }
+  .navbtn{
+    display:inline-flex; align-items:center; gap:6px;
+    border:1.5px solid var(--paper-edge);
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:999px;
+    padding:8px 14px;
+    font-size:14px; font-weight:600;
+    cursor:pointer; min-height:42px;
+    font-family:inherit;
+  }
+  .navbtn:hover{ background:#f6ead0; }
+  .navbtn:focus-visible{ outline:3px solid var(--focus); outline-offset:2px; }
+  .navbtn[disabled]{ opacity:.4; cursor:not-allowed; }
+  .navbtn.close{ width:42px; padding:0; justify-content:center; font-size:18px; }
+
+  .panel-body{ padding:6px 18px 20px; }
+
+  .section-label{
+    font-family:Georgia, serif;
+    font-size:13px; font-weight:bold; letter-spacing:1px; text-transform:uppercase;
+    color:var(--accent-deep);
+    margin:16px 0 8px;
+    border-bottom:1.5px solid var(--paper-edge);
+    padding-bottom:4px;
+  }
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(220px,1fr));
+    gap:12px;
+  }
+  .event-card{
+    background:#fffbf1;
+    border:1.5px solid var(--paper-edge);
+    border-left:5px solid var(--accent);
+    border-radius:10px;
+    padding:12px 14px;
+  }
+  .event-card h4{
+    margin:0 0 6px;
+    font-family:Georgia, serif;
+    font-size:17px; line-height:1.25;
+    color:var(--accent-deep);
+  }
+  .event-card p{ margin:0; font-size:15px; }
+  .game-badge{
+    font-style:italic; font-weight:700;
+    background:#efe0bd; color:var(--accent-deep);
+    padding:1px 7px; border-radius:6px;
+    box-shadow:0 0 0 1px rgba(138,90,43,.35) inset;
+    white-space:nowrap;
+  }
+
+  /* person card */
+  .person-card{
+    display:flex; gap:16px; align-items:center;
+    background:#fffbf1;
+    border:1.5px solid var(--paper-edge);
+    border-radius:12px;
+    padding:14px 16px;
+  }
+  .medallion{
+    flex:0 0 auto;
+    width:96px; height:96px; border-radius:50%;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+    position:relative; overflow:hidden;
+    box-shadow:0 3px 8px rgba(58,42,28,.4);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .medallion img{ width:100%; height:100%; object-fit:cover; display:block; position:absolute; inset:0; }
+  .medallion .initials{
+    font-family:Georgia, serif; font-weight:bold; font-size:32px; color:#fff;
+    letter-spacing:1px;
+  }
+  .person-card .person-name{
+    margin:0 0 4px;
+    font-family:Georgia, serif; font-size:18px; color:var(--accent-deep);
+  }
+  .person-card .person-tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.6px;
+    text-transform:uppercase; color:#fff; background:var(--accent);
+    border-radius:5px; padding:1px 8px; margin-bottom:6px;
+  }
+  .person-card .person-blurb{ margin:0; font-size:15px; }
+
+  /* closing callout (2010s+) */
+  .closing-callout{
+    background:linear-gradient(135deg, var(--warm-soft), #fdeede);
+    border:2px solid var(--warm);
+    border-radius:12px;
+    padding:18px 20px;
+    text-align:center;
+  }
+  .closing-callout .cc-tag{
+    display:inline-block; font-size:11px; font-weight:700; letter-spacing:.8px;
+    text-transform:uppercase; color:#fff; background:var(--warm);
+    border-radius:5px; padding:2px 9px; margin-bottom:8px;
+  }
+  .closing-callout p{
+    margin:0; font-family:Georgia, serif; font-size:18px; line-height:1.45;
+    color:#5c2c12;
+  }
+
+  /* thread notes */
+  .thread-notes{ display:grid; gap:10px; }
+  .thread-note{
+    display:flex; gap:12px; align-items:flex-start;
+    border-radius:10px; padding:11px 13px;
+    border:1.5px solid;
+  }
+  .thread-note.econ{ background:var(--econ-soft); border-color:var(--econ); }
+  .thread-note.rights{ background:var(--rights-soft); border-color:var(--rights); }
+  .thread-note.tech{ background:var(--tech-soft); border-color:var(--tech); }
+  .thread-note .tn-icon{
+    flex:0 0 auto; width:38px; height:38px; border-radius:9px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:#fff;
+  }
+  .thread-note.econ .tn-icon{ background:var(--econ); }
+  .thread-note.rights .tn-icon{ background:var(--rights); }
+  .thread-note.tech .tn-icon{ background:var(--tech); }
+  .thread-note .tn-main{ flex:1; min-width:0; }
+  .thread-note .tn-head{
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:3px;
+  }
+  .thread-note .tn-name{ font-weight:700; font-size:14px; }
+  .thread-note.econ .tn-name{ color:var(--econ-deep); }
+  .thread-note.rights .tn-name{ color:var(--rights-deep); }
+  .thread-note.tech .tn-name{ color:var(--tech-deep); }
+  .tn-level{ display:inline-flex; align-items:center; gap:5px; }
+  .tn-level .pips{ display:inline-flex; gap:3px; }
+  .tn-level .pip{ width:12px; height:12px; border-radius:3px; background:rgba(0,0,0,.14); }
+  .thread-note.econ .tn-level .pip.on{ background:var(--econ); }
+  .thread-note.rights .tn-level .pip.on{ background:var(--rights); }
+  .thread-note.tech .tn-level .pip.on{ background:var(--tech); }
+  .tn-level .lvl-text{ font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .thread-note .tn-note{ margin:0; font-size:15px; }
+
+  footer.app-footer{
+    text-align:center;
+    margin-top:22px;
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:640px){
+    .app-shell{ padding:12px 10px 40px; }
+    /* the continuous braid can't stay legible this narrow —
+       hide it and let each tile show its own thread intensity chips. */
+    .tracker-wrap{ display:none; }
+    .tile-threads{ display:flex; flex-direction:column; }
+    .timeline{ grid-template-columns:repeat(2, 1fr); gap:10px; }
+    .person-card{ flex-direction:column; text-align:center; }
+    .panel-hero{ aspect-ratio:16/7; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .tile, #panel, svg#tracker .thr-seg{ transition:none !important; }
+    .tile:hover{ transform:none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header class="app-header">
+    <h1>Texas Through the Decades</h1>
+    <p class="subtitle">Ten decades, one state &mdash; watch Texas change, one click at a time.</p>
+    <p class="instruction">Click a decade to explore what happened.</p>
+
+    <div class="thread-explainer">
+      <p>The three glowing threads show how Texas&rsquo;s money, fairness, and inventions grew decade by decade.</p>
+      <div class="legend" id="legend" aria-hidden="false"></div>
+    </div>
+  </header>
+
+  <!-- thread tracker: the app's teaching device -->
+  <section class="tracker-wrap" aria-labelledby="trackerTitle">
+    <h2 class="sr-title visually-hidden" id="trackerTitle">Thread tracker</h2>
+    <p class="visually-hidden">A braid of three threads runs across all ten decades. Each thread grows thicker and brighter in the decades where Texas moved it the most: Economy, Rights, and Technology. Thread details for the decade you pick appear in the panel below.</p>
+    <div id="trackerHost"></div>
+  </section>
+
+  <!-- decade tiles -->
+  <div class="timeline" id="timeline" role="group" aria-label="Decade timeline. Ten decades from the 1920s to the 2010s and beyond. Choose a decade to open its panel."></div>
+
+  <!-- single swapping panel -->
+  <section id="panel" aria-labelledby="panelTitle" hidden>
+    <div class="panel-hero" id="panelHero">
+      <img id="panelHeroImg" src="" alt="" />
+      <div class="hero-fade" aria-hidden="true"></div>
+    </div>
+    <div class="panel-head">
+      <div class="head-text">
+        <p class="panel-eyebrow" id="panelEyebrow"></p>
+        <h2 id="panelTitle" tabindex="-1"></h2>
+      </div>
+      <div class="panel-nav">
+        <button class="navbtn" id="btnPrev" type="button"><span aria-hidden="true">&larr;</span> Prev</button>
+        <button class="navbtn" id="btnNext" type="button">Next <span aria-hidden="true">&rarr;</span></button>
+        <button class="navbtn close" id="btnClose" type="button" aria-label="Close decade panel">&#10005;</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div id="panelCards" class="cards"></div>
+
+      <div id="panelPersonWrap">
+        <div class="section-label" id="personLabel">Meet Someone</div>
+        <div id="panelPerson"></div>
+      </div>
+
+      <div class="section-label">The Three Threads This Decade</div>
+      <div id="panelThreads" class="thread-notes"></div>
+    </div>
+  </section>
+
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+
+  <footer class="app-footer">Made for 7th Grade Texas History &middot; TEKS 7.7C, 7.7D, 7.7E.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SVGNS = "http://www.w3.org/2000/svg";
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- thread metadata (fixed order everywhere) ---- */
+  var THREADS = [
+    { key:"econ",   name:"Economy",    emoji:"💵" }, /* 💵 */
+    { key:"rights", name:"Rights",     emoji:"⚖️" }, /* ⚖️ */
+    { key:"tech",   name:"Technology", emoji:"🔬" }  /* 🔬 */
+  ];
+
+  /* ---- DATA (transcribed verbatim from the FINAL Fable copy) ---- */
+  var DATA = { decades: [
+    {
+      id:"1920s", label:"1920s", title:"The 1920s — New Voices, New Money",
+      img:"assets/decade-1920s.jpg",
+      alt:"A 1920s Texas city street with new automobiles, tall brick buildings, and electric lights at dusk.",
+      cards:[
+        { title:"Women Win the Vote", text:`In 1920, the 19th Amendment (a change to the U.S. Constitution) gave women the right to vote. Texan Minnie Fisher Cunningham had spent years speaking, writing, and organizing to win it. When it finally passed, her hard work helped change the whole country.` },
+        { title:"Oil Money Builds Cities", text:`Oil wells were pumping money into Texas. That money built tall buildings, new roads, and busy downtowns in cities like Houston and Dallas. Texas was starting to look like the future.` },
+        { title:"Life Speeds Up", text:`Cars rolled onto new Texas highways, and radios brought music and news into living rooms. For the first time, a farm family could hear a voice from hundreds of miles away. The modern world was arriving fast.` }
+      ],
+      person:{ name:`Miriam "Ma" Ferguson`, initials:"MF", img:"assets/person-ferguson.jpg",
+        alt:"Portrait of Miriam “Ma” Ferguson, the first woman elected governor of Texas.",
+        blurb:`Ma Ferguson became the first woman elected governor of Texas, taking office in 1925. Just five years after women won the vote, a woman was leading the whole state.` },
+      closing:null,
+      threads:{
+        econ:{ note:`Oil money starts building Texas cities skyward.`, intensity:2 },
+        rights:{ note:`Women win the vote — a giant step for half of Texas.`, intensity:3 },
+        tech:{ note:`Cars and radios begin changing everyday Texas life.`, intensity:1 }
+      }
+    },
+    {
+      id:"1930s", label:"1930s", title:"The 1930s — Dust and Determination",
+      img:"assets/decade-1930s.jpg",
+      alt:"A Dust Bowl scene on the Texas Panhandle: a farm family and a windmill under a towering wall of blowing dust.",
+      cards:[
+        { title:"The Great Depression Hits", text:`In the 1930s, banks failed and jobs disappeared all across America. This hard time was called the Great Depression. Texas families lost farms, savings, and work — but they helped each other hold on.` },
+        { title:"The Dust Bowl", game:"Surviving the Dust Bowl", text:`Years with almost no rain turned farm soil into dust. Giant dust storms rolled across the Texas Panhandle, burying fields and turning day into night. You can live this story yourself in the game Surviving the Dust Bowl.` },
+        { title:"The New Deal Builds Texas", text:`The government started programs called the New Deal to put people back to work. In Texas, those workers built parks, camps, roads, and dams. Families still use many of them today.` }
+      ],
+      person:null,
+      closing:null,
+      threads:{
+        econ:{ note:`The Great Depression knocks Texas down hard.`, intensity:3 },
+        rights:{ note:`Hard times hit Black and Mexican American Texans the hardest.`, intensity:1 },
+        tech:{ note:`New Deal crews build dams that tame Texas rivers.`, intensity:1 }
+      }
+    },
+    {
+      id:"1940s", label:"1940s", title:"The 1940s — Texas Goes to War",
+      img:"assets/decade-1940s.jpg",
+      alt:"Texans at a World War II home-front factory building aircraft, women and men working side by side.",
+      cards:[
+        { title:"World War II Changes Everything", text:`In 1941, the United States entered World War II. Hundreds of thousands of Texans left home to serve. The war would change Texas forever.` },
+        { title:"Training Bases Everywhere", text:`The military built training bases all across Texas. Wide-open land and clear skies made it a perfect place to train pilots. Small towns filled up with soldiers from every corner of America.` },
+        { title:"The Home Front", game:"The Home Front", text:`Back home, Texans built planes, ships, and supplies for the war. Women and teenagers took factory jobs many had never been offered before. You can explore this story in the game The Home Front.` }
+      ],
+      person:{ name:"Oveta Culp Hobby", initials:"OH", img:"assets/person-hobby.jpg",
+        alt:"Portrait of Oveta Culp Hobby in Women's Army Corps uniform.",
+        blurb:`Oveta Culp Hobby of Killeen led the Women's Army Corps, directing thousands of women who served their country in uniform. She proved women could lead in jobs America had never opened to them before.` },
+      closing:null,
+      threads:{
+        econ:{ note:`War factories and bases pump new energy into Texas.`, intensity:3 },
+        rights:{ note:`Women and Texans of color serve — and expect fairness back home.`, intensity:2 },
+        tech:{ note:`Wartime factories teach Texas to build planes and machines.`, intensity:2 }
+      }
+    },
+    {
+      id:"1950s", label:"1950s", title:"The 1950s — Boom, Drought, and Justice",
+      img:"assets/decade-1950s.jpg",
+      alt:"A 1950s Texas suburb with new ranch houses and cars beside dry, drought-cracked farmland in the distance.",
+      cards:[
+        { title:"The Postwar Boom", text:`After the war, Texas grew fast. Families bought homes, cars, and their first televisions. New neighborhoods spread out around every big city.` },
+        { title:"The Long Drought", text:`A drought (a long stretch with almost no rain) gripped Texas for most of the 1950s. Ranchers and farmers watched fields dry up and lakes shrink. Texas learned a lasting lesson: always plan ahead for water.` },
+        { title:"Winning in Court", text:`Mexican American families won two important court cases. The Delgado case said schools could not unfairly separate their children. Then Hernández v. Texas said Mexican Americans must get equal treatment under the law — a victory felt across the country.` }
+      ],
+      person:{ name:"Dr. Hector P. García", initials:"HG", img:"assets/person-garcia.jpg",
+        alt:"Portrait of Dr. Hector P. García, physician and founder of the American GI Forum.",
+        blurb:`Dr. Hector P. García was a physician (a medical doctor) who treated patients even when they could not pay. He founded the American GI Forum to make sure Mexican American veterans — people who had served their country — were treated fairly at home.` },
+      closing:null,
+      threads:{
+        econ:{ note:`Boom times grow the cities while drought squeezes the farms.`, intensity:2 },
+        rights:{ note:`Court victories open doors for Mexican American Texans.`, intensity:3 },
+        tech:{ note:`A Dallas engineer invents the microchip — a tiny brain for machines.`, intensity:3 }
+      }
+    },
+    {
+      id:"1960s", label:"1960s", title:"The 1960s — Space City and Civil Rights",
+      img:"assets/decade-1960s.jpg",
+      alt:"Mission control consoles in Houston during the space age, engineers watching a rocket launch on their screens.",
+      cards:[
+        { title:"Houston Becomes Space City", game:"Mission Control", text:`NASA opened the Johnson Space Center in Houston, and "Space City" was born. When astronauts flew toward the Moon, the voice guiding them came from Texas. You can try running a launch yourself in the app Mission Control.` },
+        { title:"Sit-Ins Come to Texas", text:`Black students in Texas cities held sit-ins — sitting peacefully at lunch counters that refused to serve them. It took real courage to stay calm while people yelled at them. Their bravery helped end segregation (unfair laws that kept people apart by race) in stores and restaurants.` },
+        { title:"The Civil Rights Act of 1964", text:`President Lyndon B. Johnson, a Texan, signed the Civil Rights Act of 1964. The law banned discrimination — treating people unfairly because of race, color, religion, sex, or where their family came from. It was one of the most important laws in American history.` }
+      ],
+      person:{ name:"James Farmer Jr.", initials:"JF", img:"assets/person-farmer.jpg",
+        alt:"Portrait of James Farmer Jr., civil rights leader and co-founder of the Congress of Racial Equality.",
+        blurb:`James Farmer Jr., born in Marshall, Texas, co-founded the Congress of Racial Equality and led Freedom Rides through the segregated South. He faced real danger with steady courage — and helped America keep its promises.` },
+      closing:null,
+      threads:{
+        econ:{ note:`Space jobs and new industries lift Houston and beyond.`, intensity:2 },
+        rights:{ note:`Sit-ins and the Civil Rights Act change American law forever.`, intensity:3 },
+        tech:{ note:`Texas becomes mission control for the race to the Moon.`, intensity:3 }
+      }
+    },
+    {
+      id:"1970s", label:"1970s", title:"The 1970s — Oil Boom and a Powerful Voice",
+      img:"assets/decade-1970s.jpg",
+      alt:"A 1970s Texas skyline rising against oil derricks, with cranes building tall new downtown towers.",
+      cards:[
+        { title:"The Oil Boom Returns", text:`World oil prices shot up, and Texas oil was suddenly worth a fortune. Money poured into the state. Skylines grew taller, and new Texans arrived every day looking for work.` },
+        { title:"Barbara Jordan Speaks", text:`In Congress, Barbara Jordan of Houston gave speeches the whole country stopped to hear. During a national crisis, she declared, "My faith in the Constitution is whole." Her words reminded Americans what their country stood for.` },
+        { title:"The Sunbelt Shift", text:`Americans began moving south to warm, growing states like Texas — a region nicknamed the Sunbelt. Jobs, sunshine, and open land pulled families in. Texas cities swelled with newcomers.` }
+      ],
+      person:{ name:"Barbara Jordan", initials:"BJ", img:"assets/person-jordan.jpg",
+        alt:"Portrait of Barbara Jordan, U.S. Congresswoman from Houston.",
+        blurb:`Barbara Jordan was the first Black woman from the South elected to the U.S. Congress. Her powerful voice and deep knowledge of the Constitution made her one of the most respected Americans of her time.` },
+      closing:null,
+      threads:{
+        econ:{ note:`Oil money floods in — Texas rides high.`, intensity:3 },
+        rights:{ note:`Barbara Jordan carries Texas voices to the national stage.`, intensity:2 },
+        tech:{ note:`Texas Instruments puts calculators into students' hands.`, intensity:1 }
+      }
+    },
+    {
+      id:"1980s", label:"1980s", title:"The 1980s — The Bust",
+      img:"assets/decade-1980s.jpg",
+      alt:"An idle Texas oil pumpjack under a gray sky, a closed business sign in the foreground during the oil bust.",
+      cards:[
+        { title:"Oil Prices Crash", text:`In the 1980s, world oil prices fell hard and fast. Texas oil money dried up. Businesses closed, banks failed, and many families had to start over.` },
+        { title:"A Hard Lesson", game:"Boom-and-Bust Meter", text:`Texas had leaned too hard on one industry. The state learned it had to diversify — build many kinds of businesses, not just oil. You can see how booms and busts work in the Boom-and-Bust Meter.` },
+        { title:"Planting New Seeds", text:`Even in tough times, Texans planted seeds for the future. Computer and technology companies began growing in Austin. Nobody knew it yet, but a whole new Texas economy was starting.` }
+      ],
+      person:null,
+      closing:null,
+      threads:{
+        econ:{ note:`The oil bust knocks Texas flat — and teaches it to diversify.`, intensity:3 },
+        rights:{ note:`A quieter decade for big rights battles in Texas.`, intensity:0 },
+        tech:{ note:`Computer companies quietly take root in Austin.`, intensity:1 }
+      }
+    },
+    {
+      id:"1990s", label:"1990s", title:"The 1990s — The Tech Takeoff",
+      img:"assets/decade-1990s.jpg",
+      alt:"A 1990s Texas technology workspace with early personal computers and circuit boards on the desks.",
+      cards:[
+        { title:"The Computer Boom", text:`Texas technology took off. Companies like Dell sold computers to the whole world, and factories made semiconductors (tiny chips that power computers). The new Texas economy had officially arrived.` },
+        { title:"Governor Ann Richards", text:`Ann Richards became governor in 1991, famous for her quick wit and open door. She appointed more women and people of color to state jobs than any governor before her. She wanted a government that looked like Texas.` },
+        { title:"The Internet Arrives", text:`By the late 1990s, the internet was reaching Texas homes and schools. Suddenly a kid in a small town could connect to the whole world. Life would never be quite the same.` }
+      ],
+      person:{ name:"Michael Dell", initials:"MD", img:"assets/person-dell.jpg",
+        alt:"Portrait of Michael Dell, founder of Dell computers.",
+        blurb:`Michael Dell started building computers in his dorm room at the University of Texas at Austin. His simple idea — sell computers straight to the people who use them — grew into one of the biggest companies on Earth.` },
+      closing:null,
+      threads:{
+        econ:{ note:`Technology replaces oil as the engine of Texas growth.`, intensity:3 },
+        rights:{ note:`Governor Richards opens more state doors to more Texans.`, intensity:1 },
+        tech:{ note:`Computers, chips, and the internet remake Texas.`, intensity:3 }
+      }
+    },
+    {
+      id:"2000s", label:"2000s", title:"The 2000s — A Growing Giant",
+      img:"assets/decade-2000s.jpg",
+      alt:"A fast-growing Texas metro at golden hour, with new highways and construction cranes across the skyline.",
+      cards:[
+        { title:"Cities on the Rise", text:`Texas cities boomed. Houston, Dallas–Fort Worth, San Antonio, and Austin all grew at amazing speed. Cranes and new highways seemed to be everywhere.` },
+        { title:"Millions of New Texans", text:`People moved to Texas from other states and other countries, chasing jobs, family, and a fresh start. The population surged past twenty million. Texas was becoming one of the fastest-growing places in America.` },
+        { title:"The Border Story Continues", text:`Texas shares a long border with Mexico, and the two sides have been connected for centuries. In the 2000s, many people crossed that border hoping to work and build safer lives. Migration — people moving to make a new home — remained a real and ongoing part of Texas's story.` }
+      ],
+      person:null,
+      closing:null,
+      threads:{
+        econ:{ note:`Fast growth makes Texas a magnet for jobs and people.`, intensity:2 },
+        rights:{ note:`Texans keep working through hard questions about migration and belonging.`, intensity:1 },
+        tech:{ note:`The internet weaves into everyday Texas life.`, intensity:2 }
+      }
+    },
+    {
+      id:"2010s", label:"2010s+", title:"The 2010s and Beyond — Your Texas",
+      img:"assets/decade-2010s.jpg",
+      alt:"Modern Texas today: a diverse crowd of people with a city skyline, a rocket, and wind turbines on the horizon.",
+      cards:[
+        { title:"Thirty Million Strong", text:`Today, more than thirty million people call Texas home. It is a majority-minority state — no single group makes up more than half the population. Texans speak many languages and share one state.` },
+        { title:"An Economy of Everything", text:`Modern Texas builds rockets, computer chips, medicines, and wind power. Aerospace (the science of flight and space) grows right alongside hospitals, farms, and film studios. The lesson of the oil bust stuck: never depend on just one thing.` },
+        { title:"Neighbors Helping Neighbors", text:`In 2017, Hurricane Harvey flooded Houston with record rain. Texans answered with boats, trucks, and open doors, helping thousands of strangers to safety. In the hardest moments, Texans showed the world who they are.` }
+      ],
+      person:null,
+      closing:`The newest chapter of Texas history is not in this app — because you are the one who will write it. Welcome to the story.`,
+      threads:{
+        econ:{ note:`Rockets, chips, medicine, wind — Texas now runs on many engines.`, intensity:2 },
+        rights:{ note:`A majority-minority Texas keeps widening who gets heard.`, intensity:2 },
+        tech:{ note:`From rocket launches to chip factories, Texas builds tomorrow.`, intensity:2 }
+      }
+    }
+  ]};
+
+  var DEC = DATA.decades;
+  var N = DEC.length;
+
+  /* ============================================================= */
+  /*  LEGEND                                                        */
+  /* ============================================================= */
+  (function buildLegend(){
+    var host = document.getElementById("legend");
+    THREADS.forEach(function(t){
+      var chip = document.createElement("span");
+      chip.className = "chip " + t.key;
+      var sw = document.createElement("span"); sw.className = "swatch"; sw.setAttribute("aria-hidden","true");
+      var em = document.createElement("span"); em.className = "emoji"; em.setAttribute("aria-hidden","true"); em.textContent = t.emoji;
+      var nm = document.createElement("span"); nm.textContent = t.name;
+      chip.appendChild(sw); chip.appendChild(em); chip.appendChild(nm);
+      host.appendChild(chip);
+    });
+  })();
+
+  /* ============================================================= */
+  /*  THREAD TRACKER (SVG braid)                                   */
+  /* ============================================================= */
+  var COLW = 100, VW = COLW * N, VH = 160;
+  var LANE = { econ:44, rights:82, tech:120 };
+  var PHASE = { econ:0, rights:Math.PI*0.7, tech:Math.PI*1.4 };
+  var AMP = 12;
+  var WIDTHS = [2.5, 4.5, 7.5, 11];        /* stroke width by intensity 0..3 */
+  var trackerSegs = { econ:[], rights:[], tech:[] };
+  var trackBand, trackLabels = [];
+
+  function threadColor(key){
+    return key === "econ" ? getVar("--econ") : key === "rights" ? getVar("--rights") : getVar("--tech");
+  }
+  function getVar(name){
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function wavePath(x0, x1, baseY, phase){
+    var d = "", step = 5;
+    for (var x = x0; x <= x1 + 0.01; x += step){
+      var y = baseY + AMP * Math.sin((x/COLW) * Math.PI + phase);
+      d += (x === x0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(2) + " ";
+    }
+    return d.trim();
+  }
+
+  (function buildTracker(){
+    var svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("id", "tracker");
+    svg.setAttribute("viewBox", "0 0 " + VW + " " + VH);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-hidden", "true");   /* screen readers use the tiles + panel */
+
+    /* selection band (behind everything) */
+    trackBand = document.createElementNS(SVGNS, "rect");
+    trackBand.setAttribute("id", "trackBand");
+    trackBand.setAttribute("y", "6");
+    trackBand.setAttribute("width", COLW - 8);
+    trackBand.setAttribute("height", VH - 34);
+    trackBand.setAttribute("x", "4");
+    trackBand.setAttribute("hidden", "");
+    svg.appendChild(trackBand);
+
+    /* faint ghost baselines so every thread reads even at intensity 0 */
+    THREADS.forEach(function(t){
+      var ghost = document.createElementNS(SVGNS, "path");
+      ghost.setAttribute("d", wavePath(0, VW, LANE[t.key], PHASE[t.key]));
+      ghost.setAttribute("class", "thr-seg");
+      ghost.setAttribute("stroke", threadColor(t.key));
+      ghost.setAttribute("stroke-width", "2");
+      ghost.setAttribute("opacity", "0.16");
+      svg.appendChild(ghost);
+    });
+
+    /* per-decade thread segments */
+    THREADS.forEach(function(t){
+      for (var i = 0; i < N; i++){
+        var seg = document.createElementNS(SVGNS, "path");
+        seg.setAttribute("d", wavePath(i*COLW, (i+1)*COLW, LANE[t.key], PHASE[t.key]));
+        seg.setAttribute("class", "thr-seg");
+        seg.setAttribute("stroke", threadColor(t.key));
+        seg.setAttribute("stroke-width", String(WIDTHS[DEC[i].threads[t.key].intensity]));
+        seg.setAttribute("opacity", "0.92");
+        svg.appendChild(seg);
+        trackerSegs[t.key].push(seg);
+      }
+    });
+
+    /* column labels + transparent click targets */
+    for (var i = 0; i < N; i++){
+      var col = document.createElementNS(SVGNS, "rect");
+      col.setAttribute("class", "track-col");
+      col.setAttribute("x", i*COLW); col.setAttribute("y", "0");
+      col.setAttribute("width", COLW); col.setAttribute("height", VH);
+      col.dataset.idx = i;
+      svg.appendChild(col);
+
+      var lbl = document.createElementNS(SVGNS, "text");
+      lbl.setAttribute("class", "track-label");
+      lbl.setAttribute("x", i*COLW + COLW/2);
+      lbl.setAttribute("y", VH - 10);
+      lbl.textContent = DEC[i].label;
+      svg.appendChild(lbl);
+      trackLabels.push(lbl);
+    }
+
+    svg.addEventListener("click", function(e){
+      var c = e.target.closest(".track-col");
+      if (!c) return;
+      selectDecade(+c.dataset.idx, null);
+    });
+
+    document.getElementById("trackerHost").appendChild(svg);
+    paintTracker(null);
+  })();
+
+  function paintTracker(selIdx){
+    THREADS.forEach(function(t){
+      for (var i = 0; i < N; i++){
+        var seg = trackerSegs[t.key][i];
+        var inten = DEC[i].threads[t.key].intensity;
+        var w = WIDTHS[inten];
+        var glow = inten * 1.9;
+        var opacity = 0.92;
+        if (selIdx != null){
+          if (i === selIdx){ w += 2; glow = inten * 1.9 + 4; opacity = 1; }
+          else { opacity = 0.6; }
+        }
+        seg.setAttribute("stroke-width", String(w));
+        seg.setAttribute("opacity", String(opacity));
+        seg.style.filter = glow > 0.2 ? ("drop-shadow(0 0 " + glow.toFixed(1) + "px " + threadColor(t.key) + ")") : "none";
+      }
+    });
+    trackLabels.forEach(function(l, i){ l.classList.toggle("sel", selIdx != null && i === selIdx); });
+    if (selIdx == null){
+      trackBand.setAttribute("hidden", "");
+    } else {
+      trackBand.removeAttribute("hidden");
+      trackBand.setAttribute("x", String(selIdx*COLW + 4));
+    }
+  }
+
+  /* ============================================================= */
+  /*  DECADE TILES                                                 */
+  /* ============================================================= */
+  var timeline = document.getElementById("timeline");
+  var tiles = [];
+
+  function kickerOf(title){
+    var parts = title.split("—");             /* em dash */
+    return parts.length > 1 ? parts[parts.length - 1].trim() : "";
+  }
+
+  DEC.forEach(function(d, idx){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tile";
+    btn.setAttribute("aria-pressed", "false");
+    btn.dataset.idx = idx;
+
+    var imgWrap = document.createElement("span");
+    imgWrap.className = "tile-img";
+    var img = document.createElement("img");
+    img.src = d.img; img.alt = d.alt;
+    img.addEventListener("error", function(){ img.style.display = "none"; });
+    imgWrap.appendChild(img);
+    btn.appendChild(imgWrap);
+
+    var body = document.createElement("span");
+    body.className = "tile-body";
+    var dec = document.createElement("span");
+    dec.className = "tile-decade"; dec.textContent = d.label;
+    var kick = document.createElement("span");
+    kick.className = "tile-kicker"; kick.textContent = kickerOf(d.title);
+    body.appendChild(dec); body.appendChild(kick);
+
+    /* per-tile mini thread bars (narrow-width fallback for the braid) */
+    var mini = document.createElement("span");
+    mini.className = "tile-threads"; mini.setAttribute("aria-hidden", "true");
+    THREADS.forEach(function(t){
+      var row = document.createElement("span");
+      row.className = "mini " + t.key;
+      var mi = document.createElement("span");
+      mi.className = "mi"; mi.textContent = t.emoji;
+      var bars = document.createElement("span");
+      bars.className = "bars";
+      var inten = d.threads[t.key].intensity;
+      for (var b = 0; b < 3; b++){
+        var bar = document.createElement("span");
+        bar.className = "bar" + (b < inten ? " on" : "");
+        bars.appendChild(bar);
+      }
+      row.appendChild(mi); row.appendChild(bars);
+      mini.appendChild(row);
+    });
+    body.appendChild(mini);
+
+    btn.appendChild(body);
+    btn.addEventListener("click", function(){ selectDecade(idx, btn); });
+    timeline.appendChild(btn);
+    tiles.push(btn);
+  });
+
+  /* roving arrow-key navigation across tiles */
+  timeline.addEventListener("keydown", function(e){
+    var cur = tiles.indexOf(document.activeElement);
+    if (cur < 0) return;
+    var to = -1;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") to = Math.min(N-1, cur+1);
+    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") to = Math.max(0, cur-1);
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = N-1;
+    if (to >= 0){ e.preventDefault(); tiles[to].focus(); }
+  });
+
+  /* ============================================================= */
+  /*  PANEL                                                        */
+  /* ============================================================= */
+  var panel        = document.getElementById("panel");
+  var panelHero    = document.getElementById("panelHero");
+  var panelHeroImg = document.getElementById("panelHeroImg");
+  var panelEyebrow = document.getElementById("panelEyebrow");
+  var panelTitle   = document.getElementById("panelTitle");
+  var panelCards   = document.getElementById("panelCards");
+  var personWrap   = document.getElementById("panelPersonWrap");
+  var personLabel  = document.getElementById("personLabel");
+  var panelPerson  = document.getElementById("panelPerson");
+  var panelThreads = document.getElementById("panelThreads");
+  var btnPrev  = document.getElementById("btnPrev");
+  var btnNext  = document.getElementById("btnNext");
+  var btnClose = document.getElementById("btnClose");
+  var live     = document.getElementById("live");
+
+  var current = -1;
+  var lastFocus = null;
+
+  /* build an event card, styling any named sibling game as a subtle inline badge */
+  function buildCard(card){
+    var el = document.createElement("div");
+    el.className = "event-card";
+    var h = document.createElement("h4");
+    h.textContent = card.title;
+    el.appendChild(h);
+    var p = document.createElement("p");
+    if (card.game && card.text.indexOf(card.game) !== -1){
+      var parts = card.text.split(card.game);
+      for (var i = 0; i < parts.length; i++){
+        if (parts[i]) p.appendChild(document.createTextNode(parts[i]));
+        if (i < parts.length - 1){
+          var badge = document.createElement("span");
+          badge.className = "game-badge";
+          badge.textContent = card.game;
+          p.appendChild(badge);
+        }
+      }
+    } else {
+      p.textContent = card.text;
+    }
+    el.appendChild(p);
+    return el;
+  }
+
+  function buildPerson(person){
+    var card = document.createElement("div");
+    card.className = "person-card";
+
+    var med = document.createElement("div");
+    med.className = "medallion";
+    var ini = document.createElement("span");
+    ini.className = "initials"; ini.textContent = person.initials;
+    med.appendChild(ini);
+    var img = document.createElement("img");
+    img.src = person.img; img.alt = person.alt;
+    img.addEventListener("error", function(){ img.style.display = "none"; }); /* initials show through */
+    med.appendChild(img);
+    card.appendChild(med);
+
+    var info = document.createElement("div");
+    var tag = document.createElement("span");
+    tag.className = "person-tag"; tag.textContent = "Meet Someone";
+    var name = document.createElement("p");
+    name.className = "person-name"; name.textContent = person.name;
+    var blurb = document.createElement("p");
+    blurb.className = "person-blurb"; blurb.textContent = person.blurb;
+    info.appendChild(tag); info.appendChild(name); info.appendChild(blurb);
+    card.appendChild(info);
+    return card;
+  }
+
+  function buildClosing(text){
+    var box = document.createElement("div");
+    box.className = "closing-callout";
+    var tag = document.createElement("span");
+    tag.className = "cc-tag"; tag.textContent = "Your Turn";
+    var p = document.createElement("p");
+    p.textContent = text;
+    box.appendChild(tag); box.appendChild(p);
+    return box;
+  }
+
+  function buildThreadNote(t, data){
+    var note = document.createElement("div");
+    note.className = "thread-note " + t.key;
+
+    var icon = document.createElement("div");
+    icon.className = "tn-icon"; icon.setAttribute("aria-hidden", "true");
+    icon.textContent = t.emoji;
+    note.appendChild(icon);
+
+    var main = document.createElement("div");
+    main.className = "tn-main";
+
+    var head = document.createElement("div");
+    head.className = "tn-head";
+    var nm = document.createElement("span");
+    nm.className = "tn-name"; nm.textContent = t.name;
+    head.appendChild(nm);
+
+    var level = document.createElement("span");
+    level.className = "tn-level";
+    var pips = document.createElement("span");
+    pips.className = "pips";
+    pips.setAttribute("role", "img");
+    pips.setAttribute("aria-label", "Change level " + data.intensity + " of 3");
+    for (var i = 0; i < 3; i++){
+      var pip = document.createElement("span");
+      pip.className = "pip" + (i < data.intensity ? " on" : "");
+      pips.appendChild(pip);
+    }
+    var lvlText = document.createElement("span");
+    lvlText.className = "lvl-text";
+    lvlText.textContent = data.intensity === 0 ? "Steady" : (data.intensity + " of 3");
+    level.appendChild(pips); level.appendChild(lvlText);
+    head.appendChild(level);
+    main.appendChild(head);
+
+    var noteText = document.createElement("p");
+    noteText.className = "tn-note"; noteText.textContent = data.note;
+    main.appendChild(noteText);
+
+    note.appendChild(main);
+    return note;
+  }
+
+  function renderPanel(idx){
+    var d = DEC[idx];
+
+    /* hero */
+    panelHeroImg.style.display = "";
+    panelHeroImg.src = d.img;
+    panelHeroImg.alt = d.alt;
+    panelHeroImg.onerror = function(){ panelHeroImg.style.display = "none"; };
+
+    panelEyebrow.textContent = "Decade " + (idx+1) + " of " + N;
+    panelTitle.textContent = d.title;
+
+    /* cards */
+    panelCards.textContent = "";
+    d.cards.forEach(function(c){ panelCards.appendChild(buildCard(c)); });
+
+    /* person OR closing callout */
+    panelPerson.textContent = "";
+    if (d.closing){
+      personLabel.textContent = "A Note to You";
+      personWrap.hidden = false;
+      panelPerson.appendChild(buildClosing(d.closing));
+    } else if (d.person){
+      personLabel.textContent = "Meet Someone";
+      personWrap.hidden = false;
+      panelPerson.appendChild(buildPerson(d.person));
+    } else {
+      personWrap.hidden = true;
+    }
+
+    /* thread notes (fixed order) */
+    panelThreads.textContent = "";
+    THREADS.forEach(function(t){
+      panelThreads.appendChild(buildThreadNote(t, d.threads[t.key]));
+    });
+
+    btnPrev.disabled = (idx === 0);
+    btnNext.disabled = (idx === N-1);
+  }
+
+  function selectDecade(idx, opener){
+    if (idx < 0 || idx >= N) return;
+    if (opener) lastFocus = opener;
+    else if (tiles[idx]) lastFocus = tiles[idx];
+
+    current = idx;
+    renderPanel(idx);
+
+    /* tile selected-state */
+    tiles.forEach(function(b, i){ b.setAttribute("aria-pressed", i === idx ? "true" : "false"); });
+    paintTracker(idx);
+
+    /* reveal the panel with a short transition (no rAF — force reflow instead) */
+    var wasHidden = panel.hidden;
+    panel.hidden = false;
+    if (wasHidden && !reducedMotion){
+      panel.classList.remove("open");
+      void panel.offsetHeight;            /* flush so the transition applies */
+    }
+    panel.classList.add("open");
+
+    panelTitle.focus();
+    panel.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+
+    live.textContent = DEC[idx].label + ". " + DEC[idx].title + ". Panel open.";
+  }
+
+  function closePanel(){
+    panel.classList.remove("open");
+    panel.hidden = true;
+    tiles.forEach(function(b){ b.setAttribute("aria-pressed", "false"); });
+    paintTracker(null);
+    current = -1;
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    live.textContent = "Panel closed.";
+  }
+
+  btnPrev.addEventListener("click", function(){ if (current > 0) selectDecade(current-1, null); });
+  btnNext.addEventListener("click", function(){ if (current < N-1) selectDecade(current+1, null); });
+  btnClose.addEventListener("click", closePanel);
+
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape" && !panel.hidden) closePanel();
+  });
+
+})();
+</script>
+</body>
+</html>
